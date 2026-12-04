@@ -279,14 +279,12 @@ function updateFiveSummary() {
   const checked = values.filter((value) => value === "OK" || value === "NOK").length;
   const ok = values.filter((value) => value === "OK").length;
   const nok = values.filter((value) => value === "NOK").length;
-  const highlightMissing = $("fiveShade").classList.contains("has-missing-five");
   BOARD_IDS.forEach((id, index) => {
     const board = $(id).closest(".five-board");
     const isOk = values[index] === "OK";
     const isNok = values[index] === "NOK";
     board.classList.toggle("is-ok", isOk);
     board.classList.toggle("is-nok", isNok);
-    board.classList.toggle("is-missing", highlightMissing && !isOk && !isNok);
   });
   const complete = checked === BOARD_IDS.length;
   $("fiveSummary").classList.toggle("is-pending", !complete);
@@ -874,9 +872,9 @@ function handleAction(button) {
   else if (action === "add-item") addItem();
   else if (action === "save-cycle") saveCycle();
   else if (action === "remove-item") {
-    const row = $(button.dataset.row);
+    const row = button.closest("tr");
     if ($("itemBody").rows.length <= 1) return setMessage("status", "V cyklu musí zůstat alespoň jeden typ.");
-    if (row) row.remove();
+    if (row && row.parentElement === $("itemBody")) row.remove();
   } else if (action === "confirm-check") confirmFiveCheck();
   else if (action === "cancel-check") cancelFiveCheck();
   else if (action === "filter-history") renderHistory();
