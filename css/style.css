@@ -132,6 +132,10 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 .five-board.is-ok select { border-color: #58a36b; color: #245c34; }
 .five-board.is-nok { border-color: #d26464; background: #fdecec; color: #8d2424; }
 .five-board.is-nok select { border-color: #d26464; color: #8d2424; }
+.five-board.is-missing { border-color: #d98500; box-shadow: 0 0 0 2px rgba(217,133,0,.18); }
+.five-board.is-missing select { border-color: #d98500; }
+.audit-info#fiveSummary { white-space: pre-line; }
+#fiveSummary.is-pending { border-color: #d5dadd; background: #f2f4f6; color: #5d6872; }
 .audit-info.is-all-ok { border-color: #58a36b; background: #e8f6ec; color: #245c34; font-weight: 700; }
 .audit-info.is-nok { border-color: #d26464; background: #fdecec; color: #8d2424; font-weight: 700; }
 .five-grid + .audit-info { margin-top: 14px; }

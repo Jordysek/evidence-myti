@@ -266,7 +266,8 @@ function openFiveCheck(cycleId, nextCycleId) {
   fillOperatorSelect($("fiveOperator"), cycle.operator);
   $("fiveOperatorManual").value = "";
   $("fiveOperatorManualWrap").hidden = $("fiveOperator").value !== "__other__";
-  BOARD_IDS.forEach((id) => { $(id).value = "OK"; });
+  $("fiveShade").classList.remove("has-missing-five");
+  BOARD_IDS.forEach((id) => { $(id).value = ""; });
   $("fiveNote").value = "";
   setMessage("fiveMsg", "");
   updateFiveSummary();
@@ -274,16 +275,25 @@ function openFiveCheck(cycleId, nextCycleId) {
 }
 
 function updateFiveSummary() {
-  const ok = BOARD_IDS.filter((id) => $(id).value === "OK").length;
-  BOARD_IDS.forEach((id) => {
+  const values = BOARD_IDS.map((id) => $(id).value);
+  const checked = values.filter((value) => value === "OK" || value === "NOK").length;
+  const ok = values.filter((value) => value === "OK").length;
+  const nok = values.filter((value) => value === "NOK").length;
+  const highlightMissing = $("fiveShade").classList.contains("has-missing-five");
+  BOARD_IDS.forEach((id, index) => {
     const board = $(id).closest(".five-board");
-    const isOk = $(id).value === "OK";
+    const isOk = values[index] === "OK";
+    const isNok = values[index] === "NOK";
     board.classList.toggle("is-ok", isOk);
-    board.classList.toggle("is-nok", !isOk);
+    board.classList.toggle("is-nok", isNok);
+    board.classList.toggle("is-missing", highlightMissing && !isOk && !isNok);
   });
-  $("fiveSummary").classList.toggle("is-all-ok", ok === 5);
-  $("fiveSummary").classList.toggle("is-nok", ok < 5);
-  $("fiveSummary").textContent = `${ok} / 5 desek OK${ok < 5 ? ` | ${5 - ok} NOK` : ""}`;
+  const complete = checked === BOARD_IDS.length;
+  $("fiveSummary").classList.toggle("is-pending", !complete);
+  $("fiveSummary").classList.toggle("is-all-ok", complete && nok === 0);
+  $("fiveSummary").classList.toggle("is-nok", complete && nok > 0);
+  $("fiveSummary").textContent = `${checked} / 5 desek zkontrolováno\n${ok} OK | ${nok} NOK`;
+  if (complete) setMessage("fiveMsg", "");
 }
 
 function cancelFiveCheck() {
@@ -293,12 +303,19 @@ function cancelFiveCheck() {
 
 function confirmFiveCheck() {
   if (!queuedCycle) return;
+  const boards = BOARD_IDS.map((id) => $(id).value);
+  if (boards.some((value) => value !== "OK" && value !== "NOK")) {
+    $("fiveShade").classList.add("has-missing-five");
+    updateFiveSummary();
+    setMessage("fiveMsg", "Vyber výsledek OK nebo NOK u všech 5 desek.");
+    return;
+  }
+  $("fiveShade").classList.remove("has-missing-five");
   const operator = getBoardOperator();
   if (!operator) {
     setMessage("fiveMsg", "Vyber osobu, která kontrolu provedla.");
     return;
   }
-  const boards = BOARD_IDS.map((id) => $(id).value);
   const okCount = boards.filter((value) => value === "OK").length;
   const result = okCount === 5 ? "Vyhovuje" : "Nevyhovuje";
   const checkedAt = new Date().toISOString();
