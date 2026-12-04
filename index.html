@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1385c5">
+  <title>Evidence mytí</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <section id="setupScreen" class="screen auth-wrap" aria-labelledby="setupTitle" hidden>
+      <header class="auth-head"><h1 id="setupTitle">První nastavení</h1></header>
+      <div class="auth-card">
+        <h2>Vytvoření účtů</h2>
+        <p class="setup-note">Nastav samostatná hesla pro správce a operátora. Účty i data se ukládají do tohoto prohlížeče.</p>
+        <form id="setupForm">
+          <div class="field"><label for="newAdmin">Heslo správce</label><div class="input-with-tools"><input id="newAdmin" type="password" autocomplete="new-password" required minlength="4"><button class="input-tool" type="button" data-password-reveal="newAdmin" aria-label="Podržet pro zobrazení hesla">◉</button><button class="input-tool" type="button" data-text-keyboard="newAdmin" aria-label="Otevřít dotykovou klávesnici">⌨</button></div></div>
+          <div class="field"><label for="newAdmin2">Zopakovat heslo správce</label><div class="input-with-tools"><input id="newAdmin2" type="password" autocomplete="new-password" required minlength="4"><button class="input-tool" type="button" data-password-reveal="newAdmin2" aria-label="Podržet pro zobrazení hesla">◉</button><button class="input-tool" type="button" data-text-keyboard="newAdmin2" aria-label="Otevřít dotykovou klávesnici">⌨</button></div></div>
+          <div class="field"><label for="newOperator">Heslo operátora</label><div class="input-with-tools"><input id="newOperator" type="password" autocomplete="new-password" required minlength="4"><button class="input-tool" type="button" data-password-reveal="newOperator" aria-label="Podržet pro zobrazení hesla">◉</button><button class="input-tool" type="button" data-text-keyboard="newOperator" aria-label="Otevřít dotykovou klávesnici">⌨</button></div></div>
+          <div class="field"><label for="newOperator2">Zopakovat heslo operátora</label><div class="input-with-tools"><input id="newOperator2" type="password" autocomplete="new-password" required minlength="4"><button class="input-tool" type="button" data-password-reveal="newOperator2" aria-label="Podržet pro zobrazení hesla">◉</button><button class="input-tool" type="button" data-text-keyboard="newOperator2" aria-label="Otevřít dotykovou klávesnici">⌨</button></div></div>
+          <button class="btn auth-btn" type="submit">Vytvořit účty</button>
+        </form>
+        <p id="setupMsg" class="auth-msg" role="status"></p>
+      </div>
+    </section>
+
+    <section id="loginScreen" class="screen auth-wrap" aria-labelledby="loginTitle" hidden>
+      <header class="auth-head"><h1 id="loginTitle">Evidence mytí</h1></header>
+      <div class="auth-card">
+        <h2>Přihlášení</h2>
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginRole">Účet</label>
+            <select id="loginRole"><option value="operator">Operátor</option><option value="admin">Správce</option></select>
+          </div>
+          <div class="field"><label for="loginPassword">Heslo</label><div class="input-with-tools"><input id="loginPassword" type="password" autocomplete="current-password" required><button class="input-tool" type="button" data-password-reveal="loginPassword" aria-label="Podržet pro zobrazení hesla">◉</button><button class="input-tool" type="button" data-text-keyboard="loginPassword" aria-label="Otevřít dotykovou klávesnici">⌨</button></div></div>
+          <button class="btn auth-btn" type="submit">Přihlásit</button>
+        </form>
+        <p id="loginMsg" class="auth-msg" role="status"></p>
+      </div>
+    </section>
+
+    <section id="mainScreen" class="screen" hidden>
+      <header class="head">
+        <div>
+          <h1>Evidence mytí</h1>
+          <div id="shiftBadge" class="shift-badge"></div>
+        </div>
+        <div class="user-bar">
+          <div id="roleLabel" class="role"></div>
+          <button class="logout" type="button" data-action="logout">Odhlásit</button>
+        </div>
+      </header>
+
+      <section class="card" aria-label="Zadání cyklu">
+        <div class="top-row">
+          <div class="field"><label for="datum">Datum</label><input id="datum" type="date" required></div>
+          <div class="field">
+            <label for="washProgram">Mycí program</label>
+            <input id="washProgram" type="text" inputmode="none" value="13" readonly aria-label="Mycí program, klepnutím otevřete klávesnici" data-numpad="Mycí program">
+            <div class="touch-hint">Klepni pro zadání čísla</div>
+          </div>
+          <div class="field">
+            <label for="operator">Operátor / E číslo</label>
+            <select id="operator">
+              <option value="">Vyber operátora...</option>
+              <option>Milan Jordán</option><option>Jiřina Dlouhá</option><option>Pavel Filo</option>
+              <option>Kateřina Apfelthalerová</option><option value="__other__">Zadat ručně / E číslo...</option>
+            </select>
+            <div id="operatorManualWrap" class="manual-wrap" hidden>
+              <label class="visually-hidden" for="operatorManual">Jméno nebo E číslo</label>
+              <input id="operatorManual" type="text" placeholder="Napiš jméno nebo E číslo" autocomplete="off">
+              <button class="btn secondary manual-keyboard" type="button" data-text-keyboard="operatorManual">⌨ Klávesnice</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap cycle-table-wrap">
+          <table class="items">
+            <thead><tr><th scope="col">Typ</th><th scope="col">Podtyp</th><th scope="col">Množství</th><th scope="col" aria-label="Akce"></th></tr></thead>
+            <tbody id="itemBody"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button id="addTypeBtn" class="btn secondary" type="button" data-action="add-item">+ Přidat další typ</button>
+          <button class="btn" type="button" data-action="save-cycle">▶ ULOŽIT / ZAHÁJIT CYKLUS</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <p id="cycleCounter" class="counter"></p>
+      </section>
+
+      <section id="adminPanel" class="card admin-panel" hidden>
+        <h2>Administrace</h2>
+        <nav class="admin-tabs" aria-label="Správa">
+          <button class="tab-btn active" type="button" data-page="statsPage">📊 Statistiky</button>
+          <button class="tab-btn" type="button" data-page="checkPage">✅ Poslední kontrola</button>
+          <button class="tab-btn" type="button" data-page="historyPage">🔎 Historie</button>
+          <button class="tab-btn" type="button" data-page="catalogPage">⚙ Typy a podtypy</button>
+          <button class="tab-btn" type="button" data-page="backupPage">💾 Zálohy</button>
+          <button class="tab-btn" type="button" data-page="settingsPage">⚙ Nastavení</button>
+        </nav>
+        <section id="statsPage" class="admin-page active">
+          <div class="stat-grid">
+            <article class="stat-card">Dnes <b id="sToday">0 / 0 ks</b><small>cykly / kusy</small></article>
+            <article class="stat-card">Tento týden <b id="sWeek">0 / 0 ks</b><small>cykly / kusy</small></article>
+            <article class="stat-card">Tento měsíc <b id="sMonth">0 / 0 ks</b><small>cykly / kusy</small></article>
+            <article class="stat-card">Celkem <b id="sTotal">0 / 0 ks</b><small>cykly / kusy</small></article>
+          </div>
+          <div id="sShift" class="stat-card stat-detail"></div>
+          <div id="sTypes" class="stat-card stat-detail"></div>
+        </section>
+        <section id="checkPage" class="admin-page" hidden><div id="lastCheck" class="last-check none">Zatím nebyla provedena žádná kontrola.</div></section>
+        <section id="historyPage" class="admin-page" hidden>
+          <div class="filters">
+            <div class="field"><label for="fDate">Datum</label><input id="fDate" type="date"></div>
+            <div class="field"><label for="fType">Typ</label><select id="fType"><option value="">Všechny</option></select></div>
+          </div>
+          <div class="actions compact-actions">
+            <button type="button" class="btn" data-action="filter-history">🔎 Vyhledat</button>
+            <button type="button" class="btn secondary" data-action="clear-filters">Vymazat filtry</button>
+          </div>
+          <p id="historySummary" class="counter">Nastav filtry a stiskni Vyhledat.</p>
+          <div class="table-wrap history-wrap">
+            <table>
+              <thead><tr><th>Cyklus</th><th>Datum</th><th>Program</th><th>Směna</th><th>Typ</th><th>Podtyp</th><th>Operátor</th><th>Ks</th><th>Kontrola</th><th>Správa</th></tr></thead>
+              <tbody id="historyBody"><tr><td colspan="10">Pro zobrazení historie stiskni Vyhledat.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="catalogPage" class="admin-page" hidden>
+          <p>Změny ovlivní nabídky pro nové cykly. Staré uložené záznamy zůstanou beze změny.</p>
+          <div class="catalog-grid">
+            <div class="stat-card"><h3>Typy</h3><form id="newTypeForm" class="inline-form"><label class="visually-hidden" for="newType">Nový typ</label><input id="newType" placeholder="Např. nový typ" required><button class="btn small-btn" type="submit">+ Přidat</button></form><div id="typesList" class="catalog-list"></div></div>
+            <div class="stat-card"><h3>Podtypy</h3><form id="newSubtypeForm" class="inline-form"><label class="visually-hidden" for="newSubtype">Nový podtyp</label><input id="newSubtype" placeholder="Např. nový podtyp" required><button class="btn small-btn" type="submit">+ Přidat</button></form><div id="subtypesList" class="catalog-list"></div></div>
+          </div>
+        </section>
+        <section id="backupPage" class="admin-page" hidden>
+          <h3>Export a záloha dat</h3>
+          <p>Stažený JSON obsahuje účty, záznamy, kontroly a nastavení této aplikace. Uchovávej jej na bezpečném místě.</p>
+          <div class="actions">
+            <button type="button" class="btn" data-action="export-csv">Exportovat CSV</button>
+            <button type="button" class="btn" data-action="export-json">Stáhnout JSON backup</button>
+            <button type="button" class="btn secondary" data-action="import-json">Obnovit JSON backup</button>
+            <input id="backupFile" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p id="backupStatus" class="status" role="status"></p>
+        </section>
+        <section id="settingsPage" class="admin-page" hidden>
+          <h3>Nastavení účtů</h3>
+          <form id="passwordForm" class="settings-form">
+            <div class="field"><label for="passwordRole">Změnit heslo účtu</label><select id="passwordRole"><option value="operator">Operátor</option><option value="admin">Správce</option></select></div>
+            <div class="field"><label for="newPassword">Nové heslo (min. 4 znaky)</label><input id="newPassword" type="password" minlength="4" autocomplete="new-password" required></div>
+            <button class="btn" type="submit">Uložit nové heslo</button>
+          </form>
+          <p id="settingsStatus" class="status" role="status"></p>
+        </section>
+      </section>
+      <section id="recentSection" class="card recent-section" hidden>
+        <h2>Poslední záznamy</h2>
+        <div class="table-wrap">
+          <table><thead><tr><th>Cyklus</th><th>Datum</th><th>Program</th><th>Směna</th><th>Typ</th><th>Podtyp</th><th>Operátor</th><th>Množství</th><th>Kontrola</th></tr></thead><tbody id="recentBody"></tbody></table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="fiveShade" class="modal-shade" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="fiveTitle">
+      <h2 id="fiveTitle">Kontrola 5 desek</h2>
+      <p id="fiveCycle" class="audit-info"></p>
+      <div class="field"><label for="fiveOperator">Kontrolu provedl/a</label><select id="fiveOperator"></select></div>
+      <div id="fiveOperatorManualWrap" class="field" hidden><label for="fiveOperatorManual">Jméno nebo E číslo</label><input id="fiveOperatorManual" type="text" autocomplete="off"></div>
+      <div class="five-grid">
+        <label class="five-board">Deska 1<select id="board1"><option>OK</option><option>NOK</option></select></label>
+        <label class="five-board">Deska 2<select id="board2"><option>OK</option><option>NOK</option></select></label>
+        <label class="five-board">Deska 3<select id="board3"><option>OK</option><option>NOK</option></select></label>
+        <label class="five-board">Deska 4<select id="board4"><option>OK</option><option>NOK</option></select></label>
+        <label class="five-board">Deska 5<select id="board5"><option>OK</option><option>NOK</option></select></label>
+      </div>
+      <p id="fiveSummary" class="audit-info"></p>
+      <div class="field"><label for="fiveNote">Poznámka (nepovinná)</label><textarea id="fiveNote" rows="3"></textarea></div>
+      <p id="fiveMsg" class="auth-msg" role="alert"></p>
+      <div class="modal-actions"><button class="btn" type="button" data-action="confirm-check">Potvrdit kontrolu a zahájit nový cyklus</button><button class="btn secondary" type="button" data-action="cancel-check">Zrušit</button></div>
+    </section>
+  </div>
+
+  <div id="keyShade" class="key-shade" hidden>
+    <section class="keypad" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+      <h2 id="keyTitle">Zadat číslo</h2>
+      <input id="keyDisplay" class="key-display" type="text" readonly aria-label="Zadané číslo">
+      <div class="key-grid">
+        <button type="button" class="key" data-key="1">1</button><button type="button" class="key" data-key="2">2</button><button type="button" class="key" data-key="3">3</button>
+        <button type="button" class="key" data-key="4">4</button><button type="button" class="key" data-key="5">5</button><button type="button" class="key" data-key="6">6</button>
+        <button type="button" class="key" data-key="7">7</button><button type="button" class="key" data-key="8">8</button><button type="button" class="key" data-key="9">9</button>
+        <button type="button" class="key clear" data-key="CLEAR">C</button><button type="button" class="key" data-key="0">0</button><button type="button" class="key back" data-key="BACK">←</button>
+      </div>
+      <div class="modal-actions"><button type="button" class="key back" data-action="cancel-numpad">Zrušit</button><button type="button" class="key ok" data-action="confirm-numpad">OK</button></div>
+    </section>
+  </div>
+
+  <div id="textKeyboardShade" class="text-keyboard-shade" hidden>
+    <section id="textKeyboard" class="text-keyboard" role="dialog" aria-labelledby="textKeyboardTitle">
+      <header id="textKeyboardHandle" class="text-keyboard-head">
+        <h2 id="textKeyboardTitle">Dotyková klávesnice</h2>
+        <span aria-hidden="true">Přesuňte podržením</span>
+      </header>
+      <div class="text-key-display-wrap">
+        <input id="textKeyDisplay" class="text-key-display" type="password" readonly aria-label="Zadávaný text">
+        <button id="textKeyEye" class="input-tool" type="button" aria-label="Podržet pro zobrazení zadávaného hesla">◉</button>
+      </div>
+      <div class="text-key-row">
+        <button class="text-key" type="button" data-text-key="1">1</button><button class="text-key" type="button" data-text-key="2">2</button><button class="text-key" type="button" data-text-key="3">3</button><button class="text-key" type="button" data-text-key="4">4</button><button class="text-key" type="button" data-text-key="5">5</button><button class="text-key" type="button" data-text-key="6">6</button><button class="text-key" type="button" data-text-key="7">7</button><button class="text-key" type="button" data-text-key="8">8</button><button class="text-key" type="button" data-text-key="9">9</button><button class="text-key" type="button" data-text-key="0">0</button>
+      </div>
+      <div class="text-key-row">
+        <button class="text-key" type="button" data-text-key="Q">Q</button><button class="text-key" type="button" data-text-key="W">W</button><button class="text-key" type="button" data-text-key="E">E</button><button class="text-key" type="button" data-text-key="R">R</button><button class="text-key" type="button" data-text-key="T">T</button><button class="text-key" type="button" data-text-key="Z">Z</button><button class="text-key" type="button" data-text-key="U">U</button><button class="text-key" type="button" data-text-key="I">I</button><button class="text-key" type="button" data-text-key="O">O</button><button class="text-key" type="button" data-text-key="P">P</button>
+      </div>
+      <div class="text-key-row text-key-row-middle">
+        <button class="text-key" type="button" data-text-key="A">A</button><button class="text-key" type="button" data-text-key="S">S</button><button class="text-key" type="button" data-text-key="D">D</button><button class="text-key" type="button" data-text-key="F">F</button><button class="text-key" type="button" data-text-key="G">G</button><button class="text-key" type="button" data-text-key="H">H</button><button class="text-key" type="button" data-text-key="J">J</button><button class="text-key" type="button" data-text-key="K">K</button><button class="text-key" type="button" data-text-key="L">L</button>
+      </div>
+      <div class="text-key-row">
+        <button class="text-key text-key-wide" type="button" data-text-key="SHIFT">Shift</button><button class="text-key" type="button" data-text-key="Y">Y</button><button class="text-key" type="button" data-text-key="X">X</button><button class="text-key" type="button" data-text-key="C">C</button><button class="text-key" type="button" data-text-key="V">V</button><button class="text-key" type="button" data-text-key="B">B</button><button class="text-key" type="button" data-text-key="N">N</button><button class="text-key" type="button" data-text-key="M">M</button><button class="text-key text-key-wide" type="button" data-text-key="BACKSPACE">⌫</button>
+      </div>
+      <div class="text-key-row text-key-bottom">
+        <button class="text-key text-key-wide" type="button" data-text-key="CLEAR">C</button><button class="text-key text-space" type="button" data-text-key="SPACE">Mezera</button><button class="text-key text-key-wide text-key-ok" type="button" data-text-key="OK">OK</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="editShade" class="modal-shade" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <h2 id="editTitle">Upravit záznam</h2>
+      <form id="editForm">
+        <div class="modal-grid">
+          <div class="field"><label for="editDate">Datum</label><input id="editDate" type="date" required></div>
+          <div class="field"><label for="editProgram">Mycí program</label><input id="editProgram" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="editType">Typ</label><select id="editType" required></select></div>
+          <div class="field"><label for="editSubtype">Podtyp</label><select id="editSubtype" required></select></div>
+          <div class="field"><label for="editOperator">Operátor / E číslo</label><input id="editOperator" required></div>
+          <div class="field"><label for="editQty">Množství</label><input id="editQty" type="number" min="1" step="1" required></div>
+        </div>
+        <div class="modal-actions"><button type="submit" class="btn">Uložit změny</button><button type="button" class="btn secondary" data-action="close-edit">Zrušit</button></div>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
