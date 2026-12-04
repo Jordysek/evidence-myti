@@ -275,6 +275,14 @@ function openFiveCheck(cycleId, nextCycleId) {
 
 function updateFiveSummary() {
   const ok = BOARD_IDS.filter((id) => $(id).value === "OK").length;
+  BOARD_IDS.forEach((id) => {
+    const board = $(id).closest(".five-board");
+    const isOk = $(id).value === "OK";
+    board.classList.toggle("is-ok", isOk);
+    board.classList.toggle("is-nok", !isOk);
+  });
+  $("fiveSummary").classList.toggle("is-all-ok", ok === 5);
+  $("fiveSummary").classList.toggle("is-nok", ok < 5);
   $("fiveSummary").textContent = `${ok} / 5 desek OK${ok < 5 ? ` | ${5 - ok} NOK` : ""}`;
 }
 
@@ -615,6 +623,7 @@ function openTextKeyboard(input) {
   textKeyboardShift = true;
   $("textKeyEye").hidden = !textKeyboardPassword;
   $("textKeyboardShade").hidden = false;
+  setTextKeyboardMinimized(false);
   $("textKeyboard").style.left = "";
   $("textKeyboard").style.top = "";
   $("textKeyboard").style.bottom = "";
@@ -629,6 +638,15 @@ function closeTextKeyboard() {
   restoreTextKeyboardInputMode();
   textKeyboardTarget = null;
   keyboardDrag = null;
+  setTextKeyboardMinimized(false);
+}
+
+function setTextKeyboardMinimized(minimized) {
+  const button = $("textKeyboardMinimize");
+  $("textKeyboard").classList.toggle("is-minimized", minimized);
+  button.textContent = minimized ? "□" : "—";
+  button.setAttribute("aria-label", minimized ? "Rozbalit klávesnici" : "Minimalizovat klávesnici");
+  button.title = minimized ? "Rozbalit" : "Minimalizovat";
 }
 
 function pressTextKey(value) {
@@ -885,6 +903,14 @@ document.addEventListener("submit", (event) => {
 
 document.addEventListener("click", (event) => {
   const target = event.target;
+  if (target.closest("#textKeyboardMinimize")) {
+    setTextKeyboardMinimized(!$("textKeyboard").classList.contains("is-minimized"));
+    return;
+  }
+  if (target.closest("#textKeyboardClose")) {
+    closeTextKeyboard();
+    return;
+  }
   const textKeyboardTrigger = target.closest("[data-text-keyboard]");
   if (textKeyboardTrigger) openTextKeyboard($(textKeyboardTrigger.dataset.textKeyboard));
   const textKey = target.closest("[data-text-key]");
@@ -914,7 +940,8 @@ document.addEventListener("pointerdown", (event) => {
     $("textKeyEye").classList.add("is-active");
     if ($("textKeyEye").setPointerCapture) $("textKeyEye").setPointerCapture(event.pointerId);
   }
-  if (event.target.closest("#textKeyboardHandle") && !$("textKeyboardShade").hidden) beginKeyboardDrag(event);
+  if (event.target.closest("#textKeyboardHandle") && !event.target.closest("#textKeyboardControls") &&
+      !$("textKeyboardShade").hidden) beginKeyboardDrag(event);
 });
 
 document.addEventListener("pointermove", moveKeyboard);
